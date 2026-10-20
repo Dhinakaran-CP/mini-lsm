@@ -1,39 +1,58 @@
+#include <gtest/gtest.h>
 #include "skiplist.h"
-#include <cassert>
-#include <iostream>
 
-int main() {
+TEST(SkipListTest, BasicInsertionAndSearch) {
     SkipList list;
-
-    std::cout << "1. Inserting elements in unsorted order...\n";
-    list.Insert("orange", "juice");
     list.Insert("apple", "pie");
     list.Insert("banana", "shake");
     list.Insert("mango", "sweet");
+    list.Insert("orange", "juice");
 
-    std::cout << "2. Printing Level 0 list (Must be alphabetically sorted):\n";
-    list.Print();
-
-    std::cout << "3. Verifying Search...\n";
     std::string val;
-    assert(list.Search("apple", val) && val == "pie");
-    assert(list.Search("banana", val) && val == "shake");
-    assert(list.Search("mango", val) && val == "sweet");
-    assert(list.Search("orange", val) && val == "juice");
-    assert(!list.Search("grapes", val)); // Non-existent key
+    EXPECT_TRUE(list.Search("apple", val));
+    EXPECT_EQ(val, "pie");
 
-    std::cout << "4. Verifying In-Place Update...\n";
+    EXPECT_TRUE(list.Search("banana", val));
+    EXPECT_EQ(val, "shake");
+
+    EXPECT_TRUE(list.Search("mango", val));
+    EXPECT_EQ(val, "sweet");
+
+    EXPECT_TRUE(list.Search("orange", val));
+    EXPECT_EQ(val, "juice");
+
+    EXPECT_FALSE(list.Search("grape", val)); // Non-existent key
+}
+
+TEST(SkipListTest, InPlaceUpdate) {
+    SkipList list;
+    list.Insert("apple", "pie");
+    std::string val;
+    EXPECT_TRUE(list.Search("apple", val));
+    EXPECT_EQ(val, "pie");
+
+    // Overwrite value
     list.Insert("apple", "cider");
-    assert(list.Search("apple", val) && val == "cider");
+    EXPECT_TRUE(list.Search("apple", val));
+    EXPECT_EQ(val, "cider");
+}
 
-    std::cout << "5. Verifying Deletion...\n";
-    assert(list.Delete("banana"));
-    assert(!list.Search("banana", val)); // Must be gone!
-    assert(!list.Delete("banana"));     // Second delete must return false
+TEST(SkipListTest, Deletion) {
+    SkipList list;
+    list.Insert("banana", "shake");
 
-    std::cout << "6. List after deleting 'banana':\n";
-    list.Print();
+    // First delete must succeed
+    EXPECT_TRUE(list.Delete("banana"));
 
-    std::cout << "\nALL SKIPLIST TESTS PASSED!\n";
-    return 0;
+    // Key must not exist anymore
+    std::string val;
+    EXPECT_FALSE(list.Search("banana", val));
+
+    // Second delete on same key must return false
+    EXPECT_FALSE(list.Delete("banana"));
+}
+
+int main(int argc, char **argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }
