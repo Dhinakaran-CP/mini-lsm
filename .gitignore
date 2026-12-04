@@ -3,3 +3,4 @@ build/
 build/
 skiplist_test
 build/
+crc32_test
