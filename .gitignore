@@ -4,3 +4,7 @@ build/
 skiplist_test
 build/
 crc32_test
+test_wal.log
+wal_test
+wal_test
+*.log
