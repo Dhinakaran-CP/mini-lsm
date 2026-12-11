@@ -8,3 +8,6 @@ test_wal.log
 wal_test
 wal_test
 *.log
+bloom_filter_test
+test_table.sst
+sstable_test
