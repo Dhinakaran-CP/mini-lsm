@@ -11,3 +11,6 @@ wal_test
 bloom_filter_test
 test_table.sst
 sstable_test
+test_l0_*.sst
+test_l1_*.sst
+compaction_test
