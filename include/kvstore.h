@@ -37,7 +37,7 @@ public:
     KVStore(const KVStore&) = delete;
     KVStore& operator=(const KVStore&) = delete;
 
-    void Put(const std::string& key , const std::string& value);
+    void Put(const std::string& key , const std::string& value,bool sync = false);
     std::optional<std::string>Get(const std::string& key);
     bool Delete(const std::string& key);
 

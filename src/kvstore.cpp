@@ -44,15 +44,19 @@ void KVStore::FlushMemTable(){
    }
 }
 
-void KVStore::Put(const std::string& key , const std::string& value){
+void KVStore::Put(const std::string& key , const std::string& value,bool sync){
     // append to wal first 
 
     wal_writer_ -> Append(RecordType::PUT,key,value);
     
-
+    // if sync == true . sync 
+    if (sync){
+        wal_writer_ -> Sync();
+    }
     //Insert 
     memtable_.Insert(key,value);
 
+    
 }
 
 std::optional<std::string> KVStore::Get(const std::string& key){

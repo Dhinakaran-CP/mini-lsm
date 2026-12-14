@@ -16,3 +16,5 @@ test_l1_*.sst
 compaction_test
 benchmark_data
 benchmark
+industrial_bench_data*
+benchmark_industrial
