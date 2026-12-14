@@ -14,3 +14,5 @@ sstable_test
 test_l0_*.sst
 test_l1_*.sst
 compaction_test
+benchmark_data
+benchmark
