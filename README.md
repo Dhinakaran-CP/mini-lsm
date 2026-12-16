@@ -16,46 +16,9 @@ Designed to eliminate random disk I/O bottlenecks by converting all updates into
 
 Mini-LSM bridges the physical gap between high-speed volatile RAM and persistent SSD storage using a 4-tier pipeline:
 
-### Write Path
-
-```mermaid
-flowchart TD
-    A([User Application: Put / Delete]) --> B
-
-    subgraph DUR[" Durability "]
-        B["<b>1. Write-Ahead Log</b><br/>Append-only binary log<br/>CRC32 (IEEE 802.3) guard<br/>fsync()"]
-    end
-
-    B --> C
-
-    subgraph MEM[" RAM "]
-        C["<b>2. MemTable</b><br/>Probabilistic SkipList<br/>O(log N) insert / search"]
-    end
-
-    C -->|MemTable full| D
-
-    subgraph DISK[" Disk "]
-        D["<b>3. SSTable, Level 0</b><br/>Direct flush of MemTable<br/>Immutable, sorted"]
-        E["<b>4. Leveled Compactor</b><br/>Multi-stream K-way merge<br/>Purge old keys and tombstones"]
-        F["<b>SSTables, Level 1+</b><br/>Non-overlapping key ranges"]
-    end
-
-    D -->|Compaction triggered| E
-    E --> F
-```
-
-### Read Path
-
-```mermaid
-flowchart TD
-    A([User Application: Get]) --> B{"<b>1. Active MemTable</b><br/>SkipList lookup"}
-    B -->|Found| R([Return value])
-    B -->|Not found| C{"<b>2. Bloom Filter</b><br/>10 bits/key, K=7<br/>under 1.5% false positives"}
-    C -->|Definitely absent| N([Return NotFound, no disk I/O])
-    C -->|May contain| D["<b>3. SSTable lookup</b><br/>Read 24-byte footer<br/>Binary search index block<br/>Read one 4KB data block"]
-    D -->|Found| R
-    D -->|Not found| N
-```
+<p align="center">
+  <img src="docs/Architecture.png" alt="Mini-LSM Architecture" width="900">
+</p>
 
 ---
 
@@ -87,7 +50,7 @@ Stress-tested on an x86-64 Linux environment (NVMe SSD storage, GCC `-O3` optimi
   ```
 * Detects torn writes and partial buffer drops caused by unexpected power loss using compile-time **IEEE 802.3 CRC32** calculation with the reflected polynomial `0xEDB88320`.
 
-### 3.  Bloom Filter
+### 3. Bloom Filter
 * Shields disk subsystems from unnecessary I/O on non-existent keys (eliminating read amplification).
 * Utilizes the **Kirsch-Mitzenmacher optimization** to simulate $K=7$ hash functions using dual-seed **MurmurHash3** calculations:
   $$g_i(x) = (h_1(x) + i \cdot h_2(x)) \pmod M$$
